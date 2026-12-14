@@ -1,4 +1,4 @@
-
+src/generated/prisma/
 # Dependencies
 node_modules/
 
