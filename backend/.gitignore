@@ -1,4 +1,4 @@
-prisma
+
 # Dependencies
 node_modules/
 
@@ -13,8 +13,7 @@ build/
 .next/
 
 # Prisma generated client
-generated/prisma/
-src/generated/prisma/
+
 
 # Logs
 logs/
