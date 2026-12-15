@@ -159,6 +159,13 @@ export const loginDeveloper = async (req, res) => {
                 expiresIn: "1h"
             }
         );
+         res.cookie("developerToken", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 60 * 60 * 1000,
+            path: "/"
+        });
 
         return res.status(200).json({
             success: true,
@@ -182,3 +189,15 @@ export const loginDeveloper = async (req, res) => {
         });
     }
 };
+
+export const logoutDeveloper = (req, res) => {
+    res.clearCookie("developerToken", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+    });
+    return res.status(200).json({
+        success: true,
+        message: "Logout successful"
+    });
+}
