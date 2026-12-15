@@ -1,19 +1,19 @@
 import prisma from "../database/db.js";
 import bcrypt from "bcrypt";
+import jsonwebtoken from "jsonwebtoken";
 
 export const registerDeveloper = async (req, res) => {
     try {
-        const { username, phone, email, password } = req.body ?? {};
+        const { username, phone, gmail, password } = req.body ?? {};
 
         // Validate required fields
         if (
             typeof username !== "string" ||
-            typeof phone !== "string" ||
-            typeof email !== "string" ||
+            typeof gmail !== "string" ||
             typeof password !== "string" ||
+            (phone !== undefined && phone !== null && typeof phone !== "string") ||
             !username.trim() ||
-            !phone.trim() ||
-            !email.trim() ||
+            !gmail.trim() ||
             !password
         ) {
             return res.status(400).json({
@@ -22,7 +22,10 @@ export const registerDeveloper = async (req, res) => {
             });
         }
 
-        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedGmail = gmail.trim().toLowerCase();
+        const normalizedPhone = typeof phone === "string" && phone.trim()
+            ? phone.trim()
+            : null;
 
         // Validate password
         if (password.length < 8 || Buffer.byteLength(password) > 72) {
@@ -35,7 +38,7 @@ export const registerDeveloper = async (req, res) => {
         // Check existing developer
         const existingDeveloper = await prisma.developer.findUnique({
             where: {
-                email: normalizedEmail
+                gmail: normalizedGmail
             }
         });
 
@@ -52,9 +55,9 @@ export const registerDeveloper = async (req, res) => {
         // Create developer
         const developer = await prisma.developer.create({
             data: {
-                name: username.trim(),
-                phone: phone.trim(),
-                email: normalizedEmail,
+                username: username.trim(),
+                phone: normalizedPhone,
+                gmail: normalizedGmail,
                 passwordHash
             },
             omit: {
@@ -85,4 +88,97 @@ export const registerDeveloper = async (req, res) => {
     }
 };
 
-export default registerDeveloper;
+export const loginDeveloper = async (req, res) => {
+    try {
+        const { gmail, password } = req.body ?? {};
+
+        // Validate required fields
+        if (
+            typeof gmail !== "string" ||
+            typeof password !== "string" ||
+            !gmail.trim() ||
+            !password
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Gmail and password are required"
+            });
+        }
+
+        const normalizedGmail = gmail.trim().toLowerCase();
+
+        // Find developer
+        const developer = await prisma.developer.findUnique({
+            where: {
+                gmail: normalizedGmail
+            }
+        });
+
+        if (!developer) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        // Verify password
+        const isPasswordValid = await bcrypt.compare(
+            password,
+            developer.passwordHash
+        );
+
+        if (!isPasswordValid) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password"
+            });
+        }
+
+        // Check account status
+        if (!developer.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: "Account is inactive"
+            });
+        }
+
+        // Validate JWT secret
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
+        }
+
+        // Generate JWT token
+        const token = jsonwebtoken.sign(
+            {
+                id: developer.id,
+                type: "developer"
+            },
+            process.env.JWT_SECRET,
+            {
+                algorithm: "HS256",
+                expiresIn: "1h"
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            token,
+            data: {
+                id: developer.id,
+                username: developer.username,
+                gmail: developer.gmail,
+                profileImage: developer.profileImage,
+                isVerified: developer.isVerified
+            }
+        });
+
+    } catch (error) {
+        console.error("Developer login error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Login failed"
+        });
+    }
+};
