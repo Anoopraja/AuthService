@@ -201,3 +201,45 @@ export const logoutDeveloper = (req, res) => {
         message: "Logout successful"
     });
 }
+
+
+// export const getDeveloper = async (req, res) => {
+//     try {
+//         const { id } = req.developer;
+
+//         const developer = await prisma.developer.findUnique({
+//             where: { id },
+//             omit: {
+//                 passwordHash: true
+//             }
+//         });
+
+//         if (!developer) {
+//             return res.status(404).json({
+//                 success: false,
+//                 message: "Developer not found"
+//             });
+//         }
+
+//         if (!developer.isActive) {
+//             return res.status(403).json({
+//                 success: false,
+//                 message: "Account is inactive"
+//             });
+//         }
+
+//         return res.status(200).json({
+//             success: true,
+//             message: "Developer fetched successfully",
+//             data: developer
+//         });
+
+//     } catch (error) {
+//         console.error(error);
+
+//         return res.status(500).json({
+//             success: false,
+//             message: "Failed to fetch developer"
+//         });
+//     }
+// };
