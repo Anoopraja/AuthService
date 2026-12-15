@@ -3,10 +3,10 @@ model User {
   projectId String @db.Uuid
   roleId    String @db.Uuid
 
-  name         String
+  username     String
   email        String
-  passwordHash String
   phone        String?
+  passwordHash String
   profileImage String?
   metadata     Json?
 

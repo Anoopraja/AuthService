@@ -1,6 +1,85 @@
 import prisma from "../database/db.js";
-import { Prisma } from "../generated/prisma/client.js";
+import bcrypt from "bcrypt";
 
-export const registerUser = async (req, res) => {
-    const user = Prisma.
-}
+export const registerDeveloper = async (req, res) => {
+    try {
+        const { username, email, password } = req.body;
+
+        // Validate required fields
+        if (
+            typeof username !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            !username.trim() ||
+            !email.trim() ||
+            !password
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Validate password
+        if (password.length < 8 || Buffer.byteLength(password) > 72) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters and at most 72 bytes"
+            });
+        }
+
+        // Check existing developer
+        const existingDeveloper = await prisma.developer.findUnique({
+            where: {
+                email: normalizedEmail
+            }
+        });
+
+        if (existingDeveloper) {
+            return res.status(409).json({
+                success: false,
+                message: "Developer already exists"
+            });
+        }
+
+        // Hash password
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        // Create developer
+        const developer = await prisma.developer.create({
+            data: {
+                name: username.trim(),
+                email: normalizedEmail,
+                passwordHash
+            },
+            omit: {
+                passwordHash: true
+            }
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Developer registered successfully",
+            data: developer
+        });
+
+    } catch (error) {
+        console.error("Registration error:", error);
+
+        if (error.code === "P2002") {
+            return res.status(409).json({
+                success: false,
+                message: "Developer already exists"
+            });
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "Registration failed"
+        });
+    }
+};
+
+export default registerDeveloper;
