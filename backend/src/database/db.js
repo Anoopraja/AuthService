@@ -16,10 +16,10 @@ const prisma = new PrismaClient({ adapter });
 
 export const connectDB = async () => {
   try {
-    console.log("Connecting to PostgreSQL...");
+    // console.log("Connecting to PostgreSQL...");
 
     await prisma.$connect();
-    await prisma.$queryRaw`SELECT 1`;
+    // await prisma.$queryRaw`SELECT 1`;
 
     console.log("Prisma PostgreSQL connected");
   } catch (error) {
