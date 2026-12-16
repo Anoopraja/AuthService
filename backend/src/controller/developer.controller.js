@@ -244,5 +244,27 @@ export const getDeveloper = async (req, res) => {
     }
 };
 
+export const deleteDeveloper = async (req,res) => {
+    const {id}  =  req.developer;
+    try{
+        const developer = await prisma.developer.delete({
+            where:{
+                id
+            }
+        })
+        return res.status(200).json({
+            success:true,
+            message:"Developer deleted successfully",
+            data:developer
+        })
+    }
+    catch(err){
+        return res.status(500).json({
+            success:false,
+            message:err.message || "Failed to delete developer"
+        })
+    }
+}
+
 
 
