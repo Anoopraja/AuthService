@@ -1,18 +1,8 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
-
-:root {
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
-  color: #171717;
-  background: #f7f8fa;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
-
-* { box-sizing: border-box; }
-html { min-width: 320px; background: #f7f8fa; }
-html.dark { background: #0a0a0a; }
-body { min-width: 320px; min-height: 100vh; margin: 0; }
-button, input, select { font: inherit; }
-button, a, input, select { -webkit-tap-highlight-color: transparent; }
-::selection { background: #2563eb; color: white; }
+body{@apply bg-white text-black dark:bg-black dark:text-white}
+:root{color-scheme:light}.dark{color-scheme:dark}
+.card{@apply rounded-xl border border-blue-500/25 bg-blue-500/5 p-5}
+h1{@apply text-2xl font-semibold tracking-tight}
+th,td{@apply px-3 py-2 text-left}
+:focus-visible{@apply outline-2 outline-blue-500}
