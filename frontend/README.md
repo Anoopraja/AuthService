@@ -1,16 +1,24 @@
-# React + Vite
+# Authservice frontend (core)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+    npm install
+    cp .env.example .env
+    npm run dev      # also: npm test, npm run build
 
-Currently, two official plugins are available:
+Set `VITE_API_URL` to the URL of your custom backend.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Backend contract (proposed, cookie session, 401 when signed out)
+- POST /auth/login {email,password}; GET /auth/me; POST /auth/logout
+- GET, POST /projects {name}
+- GET /projects/:id/users?q&page -> {items,total}, 10 per page; POST {email}
+- PATCH {role|banned}, DELETE /projects/:id/users/:userId
+- GET /projects/:id/roles -> {roles:[{id,name,permissions}],permissions:[string]}
+- POST roles {name}, PATCH roles/:roleId {permissions}, DELETE roles/:roleId
+- POST permissions {name}
 
-## React Compiler
+The backend must handle CORS with credentials, CSRF protection and authorization.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Implemented
+- Sign-in, route guards, sign out, projects (list, create), users (search, pagination, create, role, ban, delete), roles, permission matrix, and theme toggle.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Needs backend
+Authentication, persistence and authorization are provided by the configured backend.
