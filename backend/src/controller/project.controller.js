@@ -61,20 +61,16 @@ export const deleteProject = async (req, res) => {
         .json({ success: false, message: "Project not found" });
     }
 
-    return res
-      .status(200)
-      .json({
-        success: true,
-        message: "Project deleted successfully",
-        data: project,
-      });
+    return res.status(200).json({
+      success: true,
+      message: "Project deleted successfully",
+      data: project,
+    });
   } catch (err) {
-    return res
-      .status(500)
-      .json({
-        success: false,
-        message: err.message || "Failed to delete project",
-      });
+    return res.status(500).json({
+      success: false,
+      message: err.message || "Failed to delete project",
+    });
   }
 };
 
