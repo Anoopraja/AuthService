@@ -1,5 +1,5 @@
-import Developer from "../Model/Developer.js";
-import Project from "../Model/Project.js";
+import Developer from "../Model/Developer.model.js";
+import Project from "../Model/Project.model.js";
 import bcrypt from "bcrypt";
 import jsonwebtoken from "jsonwebtoken";
 
@@ -248,5 +248,3 @@ export const deleteDeveloper = async (req, res) => {
         });
     }
 };
-
-

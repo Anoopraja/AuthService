@@ -1,5 +1,5 @@
 import express from "express";
-import { createProject, deleteProject, getAllProject, getProjectById, updateProject  } from "../controller/project.controller.js";
+import { createProject, deleteProject, getAllProject, getProjectById, updateProject  } from "../controller/Project.controller.js";
 import { requireDeveloper } from "../middleware/requireDeveloper.js";
 
 const route = express.Router();
