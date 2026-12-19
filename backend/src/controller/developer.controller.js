@@ -1,4 +1,5 @@
-import prisma from "../database/db.js";
+import Developer from "../Model/Developer.js";
+import Project from "../Model/Project.js";
 import bcrypt from "bcrypt";
 import jsonwebtoken from "jsonwebtoken";
 
@@ -35,11 +36,7 @@ export const registerDeveloper = async (req, res) => {
         }
 
         // Check existing developer
-        const existingDeveloper = await prisma.developer.findUnique({
-            where: {
-                gmail: normalizedGmail
-            }
-        });
+        const existingDeveloper = await Developer.findOne({ gmail: normalizedGmail });
 
         if (existingDeveloper) {
             return res.status(409).json({
@@ -52,16 +49,11 @@ export const registerDeveloper = async (req, res) => {
         const passwordHash = await bcrypt.hash(password, 12);
 
         // Create developer
-        const developer = await prisma.developer.create({
-            data: {
-                username: username.trim(),
-                phone: normalizedPhone,
-                gmail: normalizedGmail,
-                passwordHash
-            },
-            omit: {
-                passwordHash: true
-            }
+        const developer = await Developer.create({
+            username: username.trim(),
+            ...(normalizedPhone ? { phone: normalizedPhone } : {}),
+            gmail: normalizedGmail,
+            passwordHash,
         });
 
         return res.status(201).json({
@@ -73,7 +65,7 @@ export const registerDeveloper = async (req, res) => {
     } catch (error) {
         console.error("Registration error:", error);
 
-        if (error.code === "P2002") {
+        if (error.code === 11000 || error.code === "P2002") {
             return res.status(409).json({
                 success: false,
                 message: "Developer already exists"
@@ -107,11 +99,7 @@ export const loginDeveloper = async (req, res) => {
         const normalizedGmail = gmail.trim().toLowerCase();
 
         // Find developer
-        const developer = await prisma.developer.findUnique({
-            where: {
-                gmail: normalizedGmail
-            }
-        });
+        const developer = await Developer.findOne({ gmail: normalizedGmail }).select("+passwordHash");
 
         if (!developer) {
             return res.status(401).json({
@@ -206,12 +194,7 @@ export const getDeveloper = async (req, res) => {
     try {
         const { id } = req.developer;
 
-        const developer = await prisma.developer.findUnique({
-            where: { id },
-            omit: {
-                passwordHash: true
-            }
-        });
+        const developer = await Developer.findById(id);
 
         if (!developer) {
             return res.status(404).json({
@@ -243,26 +226,27 @@ export const getDeveloper = async (req, res) => {
     }
 };
 
-export const deleteDeveloper = async (req,res) => {
-    const {id}  =  req.developer;
-    try{
-        const developer = await prisma.developer.delete({
-            where:{
-                id
-            }
-        })
+export const deleteDeveloper = async (req, res) => {
+    const { id } = req.developer;
+    try {
+        const developer = await Developer.findById(id);
+        if (!developer) {
+            return res.status(404).json({ success: false, message: "Developer not found" });
+        }
+
+        await Project.deleteMany({ developerId: developer._id });
+        await developer.deleteOne();
         return res.status(200).json({
-            success:true,
-            message:"Developer deleted successfully",
-            data:developer
-        })
-    }
-    catch(err){
+            success: true,
+            message: "Developer deleted successfully",
+            data: developer,
+        });
+    } catch (err) {
         return res.status(500).json({
-            success:false,
-            message:err.message || "Failed to delete developer"
-        })
+            success: false,
+            message: err.message || "Failed to delete developer",
+        });
     }
-}
+};
 
 
