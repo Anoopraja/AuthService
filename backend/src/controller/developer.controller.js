@@ -5,7 +5,6 @@ import jsonwebtoken from "jsonwebtoken";
 export const registerDeveloper = async (req, res) => {
     try {
         const { username, phone, gmail, password } = req.body ?? {};
-
         // Validate required fields
         if (
             typeof username !== "string" ||
@@ -265,6 +264,5 @@ export const deleteDeveloper = async (req,res) => {
         })
     }
 }
-
 
 
