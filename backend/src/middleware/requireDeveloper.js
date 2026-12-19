@@ -7,11 +7,15 @@ export const requireDeveloper = (req, res, next) => {
     : req.cookies?.developerToken;
 
   if (!token) {
-    return res.status(401).json({ success: false, message: "Authentication required" });
+    return res
+      .status(401)
+      .json({ success: false, message: "Authentication required" });
   }
 
   if (!process.env.JWT_SECRET) {
-    return res.status(500).json({ success: false, message: "Authentication is not configured" });
+    return res
+      .status(500)
+      .json({ success: false, message: "Authentication is not configured" });
   }
 
   try {
@@ -20,12 +24,16 @@ export const requireDeveloper = (req, res, next) => {
     });
 
     if (payload.type !== "developer" || typeof payload.id !== "string") {
-      return res.status(401).json({ success: false, message: "Invalid authentication token" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid authentication token" });
     }
 
     req.developer = { id: payload.id };
     return next();
   } catch {
-    return res.status(401).json({ success: false, message: "Invalid or expired token" });
+    return res
+      .status(401)
+      .json({ success: false, message: "Invalid or expired token" });
   }
 };

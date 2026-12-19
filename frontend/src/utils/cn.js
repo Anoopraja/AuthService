@@ -1,1 +1,1 @@
-export const cn = (...classes) => classes.flat().filter(Boolean).join(' ')
+export const cn = (...classes) => classes.flat().filter(Boolean).join(" ");

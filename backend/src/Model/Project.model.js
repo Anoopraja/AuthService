@@ -29,7 +29,7 @@ const projectSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
 );
 
 export default mongoose.model("Project", projectSchema);

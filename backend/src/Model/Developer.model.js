@@ -27,8 +27,6 @@ const developerSchema = new mongoose.Schema(
       select: false,
     },
 
-   
-
     isVerified: {
       type: Boolean,
       default: false,
@@ -42,7 +40,7 @@ const developerSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
 );
 
 developerSchema.index(
@@ -52,7 +50,7 @@ developerSchema.index(
     partialFilterExpression: {
       phone: { $type: "string" },
     },
-  }
+  },
 );
 
 export default mongoose.model("Developer", developerSchema);

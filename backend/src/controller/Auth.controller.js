@@ -70,12 +70,9 @@ const userSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
-  }
+  },
 );
 
-userSchema.index(
-  { projectId: 1, gmail: 1 },
-  { unique: true }
-);
+userSchema.index({ projectId: 1, gmail: 1 }, { unique: true });
 
 export default mongoose.model("User", userSchema);

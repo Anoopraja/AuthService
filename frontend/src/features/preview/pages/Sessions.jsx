@@ -3,9 +3,27 @@ import { Badge, Button, Card, Modal, Table } from "../../../components/ui";
 import { useToast } from "../../../components/feedback";
 
 const initialSessions = [
-  { id: "s1", device: "Chrome on macOS", email: "aarav@example.com", status: "Active", activity: "Just now" },
-  { id: "s2", device: "Safari on iPhone", email: "priya@example.com", status: "Active", activity: "12 min ago" },
-  { id: "s3", device: "Firefox on Linux", email: "rohan@example.com", status: "Active", activity: "1 hr ago" },
+  {
+    id: "s1",
+    device: "Chrome on macOS",
+    email: "aarav@example.com",
+    status: "Active",
+    activity: "Just now",
+  },
+  {
+    id: "s2",
+    device: "Safari on iPhone",
+    email: "priya@example.com",
+    status: "Active",
+    activity: "12 min ago",
+  },
+  {
+    id: "s3",
+    device: "Firefox on Linux",
+    email: "rohan@example.com",
+    status: "Active",
+    activity: "1 hr ago",
+  },
 ];
 
 export default function Sessions() {
@@ -14,15 +32,22 @@ export default function Sessions() {
   const { toast } = useToast();
 
   function revokeSelected() {
-    setRows((currentRows) => currentRows.map((row) =>
-      row.id === selected.id ? { ...row, status: "Revoked" } : row));
+    setRows((currentRows) =>
+      currentRows.map((row) =>
+        row.id === selected.id ? { ...row, status: "Revoked" } : row,
+      ),
+    );
     setSelected(null);
     toast({ title: "Demo session revoked" });
   }
 
   return (
     <>
-      <Card title="Device sessions" description="Demonstration sessions" className="preview-table-card">
+      <Card
+        title="Device sessions"
+        description="Demonstration sessions"
+        className="preview-table-card"
+      >
         <Table
           caption="Sessions"
           rows={rows}
@@ -30,12 +55,32 @@ export default function Sessions() {
             { key: "device", header: "Device" },
             { key: "email", header: "User" },
             { key: "activity", header: "Last activity" },
-            { key: "status", header: "Status", render: (row) => <Badge variant={row.status === "Active" ? "success" : "neutral"} dot>{row.status}</Badge> },
+            {
+              key: "status",
+              header: "Status",
+              render: (row) => (
+                <Badge
+                  variant={row.status === "Active" ? "success" : "neutral"}
+                  dot
+                >
+                  {row.status}
+                </Badge>
+              ),
+            },
             {
               key: "revoke",
               header: "",
               align: "right",
-              render: (row) => <Button variant="danger" size="sm" disabled={row.status !== "Active"} onClick={() => setSelected(row)}>Revoke</Button>,
+              render: (row) => (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  disabled={row.status !== "Active"}
+                  onClick={() => setSelected(row)}
+                >
+                  Revoke
+                </Button>
+              ),
             },
           ]}
         />
@@ -45,12 +90,16 @@ export default function Sessions() {
         onClose={() => setSelected(null)}
         title="Revoke session?"
         description="This only changes the local demo session."
-        footer={(
+        footer={
           <>
-            <Button variant="secondary" onClick={() => setSelected(null)}>Cancel</Button>
-            <Button variant="danger" onClick={revokeSelected}>Revoke session</Button>
+            <Button variant="secondary" onClick={() => setSelected(null)}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={revokeSelected}>
+              Revoke session
+            </Button>
           </>
-        )}
+        }
       />
     </>
   );
