@@ -27,10 +27,7 @@ const developerSchema = new mongoose.Schema(
       select: false,
     },
 
-    profileImage: {
-      type: String,
-      default: null,
-    },
+   
 
     isVerified: {
       type: Boolean,

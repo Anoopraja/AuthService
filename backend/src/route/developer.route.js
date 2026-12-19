@@ -1,5 +1,5 @@
 import express from "express";
-import { registerDeveloper , loginDeveloper, logoutDeveloper, getDeveloper, deleteDeveloper } from "../controller/Developer.controller.js";
+import { registerDeveloper , loginDeveloper, logoutDeveloper, getDeveloper, deleteDeveloper } from "../controller/developer.controller.js";
 import { requireDeveloper } from "../middleware/requireDeveloper.js";
 
 const route = express.Router();

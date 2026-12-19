@@ -3,6 +3,16 @@ import Project from "../Model/Project.model.js";
 import bcrypt from "bcrypt";
 import jsonwebtoken from "jsonwebtoken";
 
+const getDeveloperCookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        path: "/",
+    };
+};
+
 export const registerDeveloper = async (req, res) => {
     try {
         const { username, phone, gmail, password } = req.body ?? {};
@@ -146,12 +156,9 @@ export const loginDeveloper = async (req, res) => {
                 expiresIn: "1h"
             }
         );
-         res.cookie("developerToken", token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            res.cookie("developerToken", token, {
+                ...getDeveloperCookieOptions(),
             maxAge: 60 * 60 * 1000,
-            path: "/"
         });
 
         return res.status(200).json({
@@ -178,11 +185,7 @@ export const loginDeveloper = async (req, res) => {
 };
 
 export const logoutDeveloper = (req, res) => {
-    res.clearCookie("developerToken", {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-    });
+    res.clearCookie("developerToken", getDeveloperCookieOptions());
     return res.status(200).json({
         success: true,
         message: "Logout successful"
