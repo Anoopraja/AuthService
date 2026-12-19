@@ -4,4 +4,10 @@ import App from './App'
 import { ToastProvider, ErrorBoundary } from './components/feedback'
 import './styles/globals.css'
 import './styles/preview.css'
-createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><ToastProvider><App /></ToastProvider></ErrorBoundary></React.StrictMode>)
+createRoot(document.getElementById('root')).render(<React.StrictMode>
+      <ErrorBoundary>
+        <ToastProvider>
+            <App />
+        </ToastProvider>
+      </ErrorBoundary>
+    </React.StrictMode>)
