@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 import { connectDB } from "./src/DB/db.js";
 import developerRoute from "./src/route/developer.route.js";
 import projectRoute from "./src/route/project.route.js";
+import userRoute from "./src/route/user.route.js";
+import roleRoute from "./src/route/role.route.js";
 
 dotenv.config();
 
@@ -27,6 +29,8 @@ app.use(cors({
 app.use(cookieParser());
 app.use("/developer", developerRoute);
 app.use("/project", projectRoute);
+app.use("/user", userRoute);
+app.use("/role", roleRoute);
 
 app.get("/", (req, res) => {
   res.send("Auth Service is running");

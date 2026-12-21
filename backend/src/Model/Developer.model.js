@@ -4,11 +4,11 @@ import sequelize from "../DB/db.js";
 const Developer = sequelize.define(
   "Developer",
   {
-     id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true,
-        allowNull: false
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+      allowNull: false,
     },
     username: {
       type: DataTypes.STRING,
@@ -23,6 +23,10 @@ const Developer = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
       unique: true,
+    },
+    profileImage: {
+      type: DataTypes.STRING,
+      allowNull: true,
     },
     passwordHash: {
       type: DataTypes.STRING,
@@ -45,11 +49,7 @@ const Developer = sequelize.define(
     defaultScope: {
       attributes: { exclude: ["passwordHash"] },
     },
-  },
-  {
-    tableName: "developers",
-    timestamps: true
-}
+  }
 );
 
 export default Developer;

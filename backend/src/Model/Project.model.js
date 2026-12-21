@@ -6,9 +6,9 @@ const Project = sequelize.define(
   "Project",
   {
     id: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
-      autoIncrement: true,
     },
     name: {
       type: DataTypes.STRING,
@@ -18,12 +18,8 @@ const Project = sequelize.define(
       type: DataTypes.TEXT,
       allowNull: true,
     },
-    schemaName: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
     developerId: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.UUID,
       allowNull: false,
       references: {
         model: Developer,
@@ -40,6 +36,7 @@ const Project = sequelize.define(
   {
     tableName: "projects",
     timestamps: true,
+    indexes: [{ unique: true, fields: ["developerId", "id"] }],
   },
 );
 

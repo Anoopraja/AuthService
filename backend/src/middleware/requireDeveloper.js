@@ -23,19 +23,19 @@ export const requireDeveloper = (req, res, next) => {
       algorithms: ["HS256"],
     });
 
-    const developerId = Number(payload.id);
     if (
       payload.type !== "developer" ||
       typeof payload.id !== "string" ||
-      !/^[1-9]\d*$/.test(payload.id) ||
-      !Number.isSafeInteger(developerId)
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        payload.id,
+      )
     ) {
       return res
         .status(401)
         .json({ success: false, message: "Invalid authentication token" });
     }
 
-    req.developer = { id: developerId };
+    req.developer = { id: payload.id };
     return next();
   } catch {
     return res

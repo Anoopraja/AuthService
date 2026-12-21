@@ -7,7 +7,8 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "db:migrate:tenant": "node src/DB/migrations/addUserDeveloperOwnership.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

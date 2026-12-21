@@ -1,9 +1,15 @@
 import Project from "../Model/Project.model.js";
 
 const parseProjectId = (value) => {
-  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return null;
-  const id = Number(value);
-  return Number.isSafeInteger(id) ? id : null;
+  if (
+    typeof value !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  ) {
+    return null;
+  }
+  return value;
 };
 
 export const createProject = async (req, res) => {

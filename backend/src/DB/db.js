@@ -24,7 +24,12 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
 export const connectDB = async () => {
     try {
         await sequelize.authenticate();
+        await import("../Model/associations.js");
         await sequelize.sync();
+        const userColumns = await sequelize.getQueryInterface().describeTable("users");
+        if (!userColumns.developerId) {
+            throw new Error("Run npm run db:migrate:tenant before starting the API");
+        }
         console.log("Neon Database Connected Successfully");
     } catch (error) {
         console.error("Database Connection Failed:", error.message);
