@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes, Link } from 'react-router-dom'
 import { useAuth } from './context/AuthContext.jsx'
-import { Loader, EmptyState } from './components/feedback/index.jsx'
+import { Loader, EmptyState } from './components/feedback.jsx'
 import DashboardLayout from './layouts/DashboardLayout.jsx'
 import ProjectLayout from './layouts/ProjectLayout.jsx'
 import AuthPage from './pages/Auth.jsx'

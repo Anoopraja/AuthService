@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useOutletContext, useParams } from 'react-router
 import { ArrowLeft, LayoutDashboard, Users, Shield } from 'lucide-react'
 import { projectApi } from '../api/project.api.js'
 import { useResource } from '../utils/useResource.js'
-import { Resource } from '../components/feedback/index.jsx'
+import { Resource } from '../components/feedback.jsx'
 
 export default function ProjectLayout() {
   const { projectId } = useParams()
