@@ -1,19 +1,19 @@
 /* Import after any CSS reset. All component selectors are prefixed with au-. */
 :root {
-  --au-bg: #f3f4f1;
-  --au-surface: #fff;
-  --au-soft: #f7f8f5;
-  --au-border: #e8ebe5;
-  --au-text: #182019;
-  --au-muted: #68716a;
+  --au-bg: light-dark(#f3f4f1, #101410);
+  --au-surface: light-dark(#fff, #181e18);
+  --au-soft: light-dark(#f7f8f5, #1f261f);
+  --au-border: light-dark(#e8ebe5, #2d362d);
+  --au-text: light-dark(#182019, #e6ece4);
+  --au-muted: light-dark(#68716a, #9ca89d);
   --au-accent: #b6df71;
   --au-accent-hover: #a6d45a;
-  --au-accent-soft: #eaf4d7;
-  --au-accent-ink: #284312;
-  --au-success: #447927;
-  --au-warning: #966013;
-  --au-danger: #a93838;
-  --au-focus: #648d38;
+  --au-accent-soft: light-dark(#eaf4d7, #26331a);
+  --au-accent-ink: light-dark(#284312, #c6e59a);
+  --au-success: light-dark(#447927, #8fcc6b);
+  --au-warning: light-dark(#966013, #e0aa55);
+  --au-danger: light-dark(#a93838, #f08a8a);
+  --au-focus: light-dark(#648d38, #a6d45a);
   --au-radius: 11px;
   --au-shadow: 0 2px 6px #18201905;
   font-family:
@@ -132,7 +132,7 @@ p {
 .au-button--secondary:not(:disabled):hover,
 .au-button--ghost:not(:disabled):hover {
   background: var(--au-soft);
-  border-color: #dce1d5;
+  border-color: light-dark(#dce1d5, #424a35);
 }
 .au-button--dark {
   background: var(--au-text);
@@ -142,12 +142,12 @@ p {
   background: #323d33;
 }
 .au-button--danger {
-  background: #fbe9e8;
+  background: light-dark(#fbe9e8, #3e2625);
   color: var(--au-danger);
-  border-color: #f4d2d2;
+  border-color: light-dark(#f4d2d2, #4b3434);
 }
 .au-button--danger:not(:disabled):hover {
-  background: #f7d7d5;
+  background: light-dark(#f7d7d5, #4f312f);
 }
 .au-button--sm {
   min-height: 30px;
@@ -238,7 +238,7 @@ p {
 }
 .au-input-wrap input::placeholder,
 .au-textarea::placeholder {
-  color: #7c857b;
+  color: light-dark(#7c857b, #bbbfba);
 }
 .au-input-wrap input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
@@ -318,7 +318,7 @@ p {
   height: 22px;
   border: 0;
   border-radius: 20px;
-  background: #d5d9d1;
+  background: light-dark(#d5d9d1, #545c4c);
   flex-shrink: 0;
   padding: 3px;
   display: flex;
@@ -327,7 +327,7 @@ p {
 }
 .au-switch span {
   display: block;
-  background: white;
+  background: light-dark(white, #212121);
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -351,8 +351,8 @@ p {
   font-weight: 650;
   line-height: 1.25;
   white-space: nowrap;
-  background: #eff1ed;
-  color: #626b61;
+  background: light-dark(#eff1ed, #343b2e);
+  color: light-dark(#626b61, #bac0b9);
 }
 .au-badge i {
   width: 6px;
@@ -361,24 +361,24 @@ p {
   background: currentColor;
 }
 .au-badge--success {
-  background: #eaf4da;
-  color: #3e6e24;
+  background: light-dark(#eaf4da, #424d2e);
+  color: light-dark(#3e6e24, #b4db9f);
 }
 .au-badge--warning {
-  background: #fff0d9;
-  color: #85500e;
+  background: light-dark(#fff0d9, #463b2a);
+  color: light-dark(#85500e, #dbc09f);
 }
 .au-badge--danger {
-  background: #fbe6e5;
-  color: #9f3533;
+  background: light-dark(#fbe6e5, #402826);
+  color: light-dark(#9f3533, #dba09f);
 }
 .au-badge--info {
-  background: #e8eff8;
-  color: #37638f;
+  background: light-dark(#e8eff8, #263240);
+  color: light-dark(#37638f, #9fbdda);
 }
 .au-card {
   background: var(--au-surface);
-  border: 1px solid #e9ebe6;
+  border: 1px solid light-dark(#e9ebe6, #414739);
   border-radius: var(--au-radius);
   min-width: 0;
   box-shadow: var(--au-shadow);
@@ -424,11 +424,11 @@ p {
   width: 35px;
   height: 35px;
   font-size: 12px;
-  background: #e5efd4;
-  color: #45662c;
+  background: light-dark(#e5efd4, #495633);
+  color: light-dark(#45662c, #b9d7a2);
   font-weight: 650;
   overflow: hidden;
-  border: 1px solid #dce8cb;
+  border: 1px solid light-dark(#dce8cb, #424b34);
 }
 .au-avatar img {
   width: 100%;
@@ -578,7 +578,7 @@ p {
   border-bottom: 0;
 }
 .au-table tbody tr:hover {
-  background: #fafbf8;
+  background: light-dark(#fafbf8, #2b321e);
 }
 .au-table-empty {
   text-align: center;
@@ -637,7 +637,7 @@ p {
 .au-progress {
   height: 8px;
   border-radius: 5px;
-  background: #eff1ec;
+  background: light-dark(#eff1ec, #373d2d);
   overflow: hidden;
 }
 .au-progress span {
@@ -666,10 +666,10 @@ p {
   align-items: flex-start;
   gap: 10px;
   padding: 11px 13px;
-  border: 1px solid #dce6ef;
+  border: 1px solid light-dark(#dce6ef, #34404b);
   border-radius: 9px;
-  background: #eef4f8;
-  color: #345c7b;
+  background: light-dark(#eef4f8, #24323b);
+  color: light-dark(#345c7b, #a2c0d8);
   font-size: 13px;
   min-width: 0;
 }
@@ -686,19 +686,19 @@ p {
   overflow-wrap: anywhere;
 }
 .au-alert--success {
-  background: #edf6e1;
-  border-color: #dceacb;
-  color: #42682a;
+  background: light-dark(#edf6e1, #3b472a);
+  border-color: light-dark(#dceacb, #414b34);
+  color: light-dark(#42682a, #b6d9a1);
 }
 .au-alert--warning {
-  background: #fff3e1;
-  border-color: #f4dfbd;
-  color: #845010;
+  background: light-dark(#fff3e1, #403626);
+  border-color: light-dark(#f4dfbd, #4b4234);
+  color: light-dark(#845010, #dbc09f);
 }
 .au-alert--danger {
-  background: #fceae9;
-  border-color: #f5d4d3;
-  color: #9e3736;
+  background: light-dark(#fceae9, #3c2524);
+  border-color: light-dark(#f5d4d3, #4b3534);
+  color: light-dark(#9e3736, #db9f9f);
 }
 .au-alert .au-icon-button {
   color: inherit;
@@ -742,7 +742,7 @@ p {
   }
 }
 .au-skeleton {
-  background: linear-gradient(90deg, #e9ede4, #f6f7f3, #e9ede4);
+  background: linear-gradient(90deg, light-dark(#e9ede4, #3d4830), light-dark(#f6f7f3, #323624), light-dark(#e9ede4, #3d4830));
   background-size: 200% 100%;
   border-radius: 6px;
   animation: au-shimmer 1.7s infinite;
@@ -810,7 +810,7 @@ p {
   left: 12px;
   top: -100px;
   z-index: 150;
-  background: white;
+  background: light-dark(white, #212121);
   padding: 10px;
   border-radius: 5px;
 }
@@ -870,13 +870,13 @@ p {
   gap: 9px;
 }
 .au-project-icon {
-  background: #eaf3dc;
+  background: light-dark(#eaf3dc, #414d2e);
   display: grid;
   place-items: center;
   width: 31px;
   height: 31px;
   border-radius: 7px;
-  color: #507b2e;
+  color: light-dark(#507b2e, #b9db9f);
   flex-shrink: 0;
 }
 .au-project-name {
@@ -930,7 +930,7 @@ p {
   text-align: left;
   border: 1px solid transparent;
   background: transparent;
-  color: #535e55;
+  color: light-dark(#535e55, #b9c1ba);
   font-size: 13px;
   font-weight: 500;
   border-radius: 7px;
@@ -942,17 +942,17 @@ p {
 .au-navigation-item small {
   margin-left: auto;
   font-size: 10px;
-  background: #f0f2ee;
+  background: light-dark(#f0f2ee, #333a2c);
   padding: 2px 6px;
   border-radius: 5px;
 }
 .au-navigation-item:hover {
-  background: #f5f7f2;
+  background: light-dark(#f5f7f2, #303923);
 }
 .au-navigation-item--active {
-  color: #2a441e;
-  background: #eaf4d9;
-  border-color: #e5efce;
+  color: light-dark(#2a441e, #b3d6a3);
+  background: light-dark(#eaf4d9, #434e2f);
+  border-color: light-dark(#e5efce, #444b34);
   font-weight: 650;
 }
 .au-sidebar-bottom {
@@ -1039,8 +1039,8 @@ p {
   width: min(320px, 100%);
 }
 .au-global-search .au-input-wrap {
-  background: #f7f8f5;
-  border-color: #edf0e9;
+  background: light-dark(#f7f8f5, #2e3324);
+  border-color: light-dark(#edf0e9, #414b34);
 }
 .au-account-menu > .au-button {
   gap: 8px;
@@ -1165,7 +1165,7 @@ p {
   height: 31px;
   border-radius: 8px;
   background: var(--au-soft);
-  color: #52624c;
+  color: light-dark(#52624c, #b9c5b4);
 }
 .au-stat-value {
   font-size: 28px;

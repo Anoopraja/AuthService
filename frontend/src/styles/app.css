@@ -1,0 +1,7 @@
+.app-auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.app-auth form { width: min(100%, 360px); }
+.app-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+.app-check { display: flex; align-items: center; gap: 8px; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] .au-button--dark { color: #101410; }
+.app-auth-theme { position: fixed; top: 16px; right: 16px; }
