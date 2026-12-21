@@ -18,6 +18,10 @@ const Project = sequelize.define(
       type: DataTypes.TEXT,
       allowNull: true,
     },
+    schemaName: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
     developerId: {
       type: DataTypes.INTEGER,
       allowNull: false,

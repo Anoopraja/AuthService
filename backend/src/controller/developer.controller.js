@@ -3,12 +3,21 @@ import Project from "../Model/Project.model.js";
 import bcrypt from "bcrypt";
 import jsonwebtoken from "jsonwebtoken";
 
-const getDeveloperCookieOptions = () => {
+const getDeveloperCookieOptions = (req) => {
   const isProduction = process.env.NODE_ENV === "production";
+  const forwardedProtocol = req.get("x-forwarded-proto")
+    ?.split(",")[0]
+    .trim();
+  const isHttps = req.secure || forwardedProtocol === "https";
+  const isLocalhost = ["localhost", "127.0.0.1", "::1"].includes(
+    req.hostname,
+  );
+  const secure = isProduction && (isHttps || !isLocalhost);
+
   return {
     httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
+    secure,
+    sameSite: secure ? "none" : "lax",
     path: "/",
   };
 };
@@ -175,7 +184,7 @@ export const loginDeveloper = async (req, res) => {
       },
     );
     res.cookie("developerToken", token, {
-      ...getDeveloperCookieOptions(),
+      ...getDeveloperCookieOptions(req),
       maxAge: 60 * 60 * 1000,
     });
 
@@ -202,7 +211,7 @@ export const loginDeveloper = async (req, res) => {
 };
 
 export const logoutDeveloper = (req, res) => {
-  res.clearCookie("developerToken", getDeveloperCookieOptions());
+  res.clearCookie("developerToken", getDeveloperCookieOptions(req));
   return res.status(200).json({
     success: true,
     message: "Logout successful",
