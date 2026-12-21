@@ -46,7 +46,7 @@ export const registerDeveloper = async (req, res) => {
 
     // Check existing developer
     const existingDeveloper = await Developer.findOne({
-      gmail: normalizedGmail,
+      where: { gmail: normalizedGmail },
     });
 
     if (existingDeveloper) {
@@ -66,16 +66,21 @@ export const registerDeveloper = async (req, res) => {
       gmail: normalizedGmail,
       passwordHash,
     });
+    const developerData = developer.get({ plain: true });
+    delete developerData.passwordHash;
 
     return res.status(201).json({
       success: true,
       message: "Developer registered successfully",
-      data: developer,
+      data: developerData,
     });
   } catch (error) {
     console.error("Registration error:", error);
 
-    if (error.code === 11000 || error.code === "P2002") {
+    if (
+      error.name === "SequelizeUniqueConstraintError" ||
+      error.original?.code === "23505"
+    ) {
       return res.status(409).json({
         success: false,
         message: "Developer already exists",
@@ -109,9 +114,20 @@ export const loginDeveloper = async (req, res) => {
     const normalizedGmail = gmail.trim().toLowerCase();
 
     // Find developer
-    const developer = await Developer.findOne({
-      gmail: normalizedGmail,
-    }).select("+passwordHash");
+    const developer = await Developer.unscoped().findOne({
+      where: { gmail: normalizedGmail },
+      attributes: [
+        "id",
+        "username",
+        "phone",
+        "gmail",
+        "passwordHash",
+        "isVerified",
+        "isActive",
+        "createdAt",
+        "updatedAt",
+      ],
+    });
 
     if (!developer) {
       return res.status(401).json({
@@ -149,7 +165,7 @@ export const loginDeveloper = async (req, res) => {
     // Generate JWT token
     const token = jsonwebtoken.sign(
       {
-        id: developer.id,
+        id: String(developer.id),
         type: "developer",
       },
       process.env.JWT_SECRET,
@@ -197,7 +213,7 @@ export const getDeveloper = async (req, res) => {
   try {
     const { id } = req.developer;
 
-    const developer = await Developer.findById(id);
+    const developer = await Developer.findByPk(id);
 
     if (!developer) {
       return res.status(404).json({
@@ -231,15 +247,15 @@ export const getDeveloper = async (req, res) => {
 export const deleteDeveloper = async (req, res) => {
   const { id } = req.developer;
   try {
-    const developer = await Developer.findById(id);
+    const developer = await Developer.findByPk(id);
     if (!developer) {
       return res
         .status(404)
         .json({ success: false, message: "Developer not found" });
     }
 
-    await Project.deleteMany({ developerId: developer._id });
-    await developer.deleteOne();
+    await Project.destroy({ where: { developerId: developer.id } });
+    await developer.destroy();
     return res.status(200).json({
       success: true,
       message: "Developer deleted successfully",

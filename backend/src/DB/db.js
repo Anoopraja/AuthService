@@ -1,18 +1,35 @@
-import mongoose from "mongoose";
+import { Sequelize } from "sequelize";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const sequelize = new Sequelize(process.env.DATABASE_URL, {
+    dialect: "postgres",
+    logging: false,
+    dialectOptions: {
+        ssl: {
+            require: true,
+            rejectUnauthorized: false
+        }
+    },
+
+    pool: {
+        max: 10,
+        min: 0,
+        acquire: 30000,
+        idle: 10000
+    }
+});
 
 export const connectDB = async () => {
-  const uri = process.env.MONGODB_URI || process.env.MDB_URI;
-  if (!uri) {
-    throw new Error("MONGODB_URI or MDB_URI must be configured");
-  }
-
-  try {
-    await mongoose.connect(uri);
-    console.log("MongoDB connected");
-  } catch (err) {
-    console.error("MongoDB connection failed:", err);
-    throw err;
-  }
+    try {
+        await sequelize.authenticate();
+        await sequelize.sync();
+        console.log("Neon Database Connected Successfully");
+    } catch (error) {
+        console.error("Database Connection Failed:", error.message);
+        process.exit(1);
+    }
 };
 
-export default connectDB;
+export default sequelize;

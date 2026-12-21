@@ -1,35 +1,42 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../DB/db.js";
+import Developer from "./Developer.model.js";
 
-const projectSchema = new mongoose.Schema(
+const Project = sequelize.define(
+  "Project",
   {
+    id: {
+      type: DataTypes.INTEGER,
+      primaryKey: true,
+      autoIncrement: true,
+    },
     name: {
-      type: String,
-      required: true,
-      trim: true,
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-
     description: {
-      type: String,
-      default: null,
-      trim: true,
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
-
     developerId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Developer",
-      required: true,
-      index: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Developer,
+        key: "id",
+      },
+      onDelete: "CASCADE",
     },
-
     isActive: {
-      type: Boolean,
-      default: true,
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
     },
   },
   {
+    tableName: "projects",
     timestamps: true,
-    versionKey: false,
   },
 );
 
-export default mongoose.model("Project", projectSchema);
+export default Project;

@@ -1,56 +1,55 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import sequelize from "../DB/db.js";
 
-const developerSchema = new mongoose.Schema(
+const Developer = sequelize.define(
+  "Developer",
   {
+     id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+        allowNull: false
+    },
     username: {
-      type: String,
-      required: true,
-      trim: true,
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-
     phone: {
-      type: String,
-      trim: true,
-    },
-
-    gmail: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: true,
       unique: true,
-      lowercase: true,
-      trim: true,
     },
-
+    gmail: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
     passwordHash: {
-      type: String,
-      required: true,
-      select: false,
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-
     isVerified: {
-      type: Boolean,
-      default: false,
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
     },
-
     isActive: {
-      type: Boolean,
-      default: true,
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
     },
   },
   {
+    tableName: "developers",
     timestamps: true,
-    versionKey: false,
-  },
-);
-
-developerSchema.index(
-  { phone: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      phone: { $type: "string" },
+    defaultScope: {
+      attributes: { exclude: ["passwordHash"] },
     },
   },
+  {
+    tableName: "developers",
+    timestamps: true
+}
 );
 
-export default mongoose.model("Developer", developerSchema);
+export default Developer;
