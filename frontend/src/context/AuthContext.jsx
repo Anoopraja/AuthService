@@ -1,36 +1,134 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
-import { developerApi } from '../api/developer.api.js'
-import { errorMessage } from '../api/client.js'
-import { api } from '../api/client.js'
-const AuthContext = createContext(null)
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
+
+import { developerApi } from "../api/developer.api.js";
+import { api, errorMessage } from "../api/client.js";
+
+// ==================== Auth Context ====================
+
+const AuthContext = createContext(null);
+
+// ==================== Auth Provider ====================
 
 export function AuthProvider({ children }) {
-  const [developer, setDeveloper] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [developer, setDeveloper] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // ==================== Refresh Developer ====================
+
   const refresh = useCallback(async () => {
-    setLoading(true); setError('')
-    try { setDeveloper(await developerApi.me()) }
-    catch (err) { setDeveloper(null); if (![401,403].includes(err?.response?.status)) setError(errorMessage(err)) }
-    finally { setLoading(false) }
-  }, [])
-  useEffect(() => { refresh() }, [refresh])
+    setLoading(true);
+    setError("");
+
+    try {
+      const profile = await developerApi.me();
+
+      setDeveloper(profile);
+    } catch (err) {
+      setDeveloper(null);
+
+      const status = err?.response?.status;
+
+      if (![401, 403].includes(status)) {
+        setError(errorMessage(err));
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // ==================== Initialize Authentication ====================
+
   useEffect(() => {
-    const interceptor = api.interceptors.response.use(response => response, error => {
-      // Login failures should not reset an existing session; protected 401s should.
-      if (error?.response?.status === 401 && !/\/developer\/(login|register)$/.test(error.config?.url || '')) setDeveloper(null)
-      return Promise.reject(error)
-    })
-    return () => api.interceptors.response.eject(interceptor)
-  }, [])
+    refresh();
+  }, [refresh]);
+
+  // ==================== Axios Response Interceptor ====================
+
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(
+      (response) => response,
+
+      (error) => {
+        const status = error?.response?.status;
+        const requestUrl = error.config?.url || "";
+
+        const isAuthRequest =
+          /\/developer\/(login|register)$/.test(requestUrl);
+
+        // Clear the session only for protected unauthorized requests.
+        // Login and registration failures should not reset the session.
+        if (status === 401 && !isAuthRequest) {
+          setDeveloper(null);
+        }
+
+        return Promise.reject(error);
+      }
+    );
+
+    // Remove interceptor on unmount
+    return () => {
+      api.interceptors.response.eject(interceptor);
+    };
+  }, []);
+
+  // ==================== Developer Login ====================
+
   async function login(body) {
-    await developerApi.login(body)
-    // The HttpOnly cookie, not a stored bearer token, is the source of authentication.
-    const profile = await developerApi.me()
-    setDeveloper(profile); setError('')
+    await developerApi.login(body);
+
+    // Authentication is managed through an HttpOnly cookie.
+    const profile = await developerApi.me();
+
+    setDeveloper(profile);
+    setError("");
   }
-  async function logout() { await developerApi.logout(); setDeveloper(null) }
-  async function removeAccount() { await developerApi.remove(); setDeveloper(null) }
-  return <AuthContext.Provider value={{ developer, loading, error, refresh, login, logout, removeAccount }}>{children}</AuthContext.Provider>
+
+  // ==================== Developer Logout ====================
+
+  async function logout() {
+    await developerApi.logout();
+
+    setDeveloper(null);
+  }
+
+  // ==================== Remove Developer Account ====================
+
+  async function removeAccount() {
+    await developerApi.remove();
+
+    setDeveloper(null);
+  }
+
+  // ==================== Context Value ====================
+
+  const contextValue = {
+    developer,
+    loading,
+    error,
+    refresh,
+    login,
+    logout,
+    removeAccount,
+  };
+
+  // ==================== Provider ====================
+
+  return (
+    <AuthContext.Provider value={contextValue}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
-export const useAuth = () => useContext(AuthContext)
+
+// ==================== Custom Auth Hook ====================
+
+export const useAuth = () => {
+  return useContext(AuthContext);
+};
