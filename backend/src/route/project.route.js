@@ -5,7 +5,7 @@ import {
   getAllProject,
   getProjectById,
   updateProject,
-} from "../controller/Project.controller.js";
+} from "../controller/project.controller.js";
 import { requireDeveloper } from "../middleware/requireDeveloper.js";
 
 const route = express.Router();
