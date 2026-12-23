@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  baseURL: ( "https://authservice-zx0x.onrender.com" || 'http://localhost:3000').replace(/\/+$/, ''),
+  baseURL: ( "https://authservice-zx0x.onrender.com" , 'http://localhost:3000'),
   withCredentials: true,
   timeout: 15000,
   headers: { Accept: 'application/json' },

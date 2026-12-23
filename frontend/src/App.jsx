@@ -9,6 +9,7 @@ import Overview from './pages/Overview.jsx'
 import Users from './pages/Users.jsx'
 import Roles from './pages/Roles.jsx'
 import Settings from './pages/Settings.jsx'
+import LandingPage from './components/landingPage.jsx'
 function Protected(){
   const {developer,loading}=useAuth()
   if(loading)return <Loader label="Checking session…"/>
@@ -16,11 +17,11 @@ function Protected(){
 }
 export default function App(){
   return <Routes>
+    <Route path="/" element={<LandingPage/>}/>
     <Route path="/login" element={<AuthPage key="login"/>}/>
     <Route path="/register" element={<AuthPage key="register" register/>}/>
     <Route element={<Protected/>}>
       <Route element={<DashboardLayout/>}>
-        <Route index element={<Navigate to="/projects" replace/>}/>
         <Route path="/dashboard" element={<Navigate to="/projects" replace/>}/>
         <Route path="/projects" element={<Projects/>}/>
         <Route path="/projects/:projectId" element={<ProjectLayout/>}>
