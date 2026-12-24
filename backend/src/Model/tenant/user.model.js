@@ -27,6 +27,10 @@ const User = sequelize.define(
 			references: { model: "roles", key: "id" },
 			onDelete: "RESTRICT",
 		},
+		roleName: {
+			type: DataTypes.STRING,
+			allowNull: false,
+		},
 		username: {
 			type: DataTypes.STRING,
 			allowNull: false,

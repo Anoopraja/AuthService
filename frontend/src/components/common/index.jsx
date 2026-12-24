@@ -1,6 +1,6 @@
 import { Sun, Moon, Monitor, ChevronRight } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext.jsx";
-
+import { Link } from "react-router-dom";
 // ==================== Theme Configuration ====================
 
 const themeOptions = [
@@ -14,13 +14,13 @@ const themeOptions = [
 export function Brand() {
   return (
     <div className="brand">
-      <span className="brand-mark">
+      <Link to="/" className="brand-mark">
         <img
           className="brand-icon"
           src="/Symbol.jpg"
           alt="Auth Console Logo"
         />
-      </span>
+      </Link>
 
       <span>
         Auth<span className="brand-accent">Console</span>
