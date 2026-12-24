@@ -15,7 +15,6 @@ const allowedOrigins = (process.env.CLIENT_ORIGIN)
   // .split(",")
   // .map((origin) => origin.trim().replace(/\/+$/, ""))
   // .filter(Boolean);
-
 app.use(express.json());
 app.use(cors({
   origin(origin, callback) {
