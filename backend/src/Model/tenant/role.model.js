@@ -29,6 +29,7 @@ const Role = sequelize.define(
 			defaultValue: false,
 		},
 	},
+	
 	{
 		tableName: "roles",
 		timestamps: true,
