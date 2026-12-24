@@ -9,13 +9,13 @@ import Overview from './pages/Overview.jsx'
 import Users from './pages/Users.jsx'
 import Roles from './pages/Roles.jsx'
 import Settings from './pages/Settings.jsx'
-import AuthConsoleLanding from './components/landingPage.jsx'
+import AuthConsoleLanding from './components/LandingPage.jsx'
 function Protected(){
   const {developer,loading}=useAuth()
   if(loading)return <Loader label="Checking session…"/>
   return developer?<Outlet/>:<Navigate to="/login" replace/>
 }
-export default function App(){
+export default function App(){  
   return <Routes>
     <Route path="/" element={<AuthConsoleLanding/>}/>
     <Route path="/login" element={<AuthPage key="login"/>}/>
