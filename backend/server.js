@@ -11,10 +11,10 @@ import roleRoute from "./src/route/role.route.js";
 dotenv.config();
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_ORIGIN)
-  // .split(",")
-  // .map((origin) => origin.trim().replace(/\/+$/, ""))
-  // .filter(Boolean);
+const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 app.use(express.json());
 app.use(cors({
   origin(origin, callback) {
