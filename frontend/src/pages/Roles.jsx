@@ -258,17 +258,6 @@ function RoleCard({
   onDelete,
   onEditPermissions,
 }) {
-  const isDeleteDisabled =
-    usersLoading || !!usersError || assigned > 0
-
-  const deleteTitle = usersLoading
-    ? 'Checking assigned users'
-    : usersError
-      ? 'User counts unavailable'
-      : assigned > 0
-        ? 'Reassign users before deleting this role'
-        : 'Delete role'
-
   return (
     <div className="panel role-card">
 
@@ -331,9 +320,7 @@ function RoleCard({
 
       <Button
         variant="danger-outline"
-        disabled={isDeleteDisabled}
         aria-label={`Delete ${role.name} role`}
-        title={deleteTitle}
         onClick={() => onDelete(role)}
       >
         <Trash2 size={16} />
@@ -475,10 +462,11 @@ export default function Roles() {
 
     return map
   }, [users.data])
+  const removeAssigned = remove ? counts.get(remove.id) || 0 : 0
 
   // Handle successful deletion
   function handleDeleted() {
-    toast('Role deleted.')
+    toast(removeAssigned ? 'Role and assigned user accounts deleted.' : 'Role deleted.')
 
     setRemove(null)
     roles.reload()
@@ -534,8 +522,10 @@ export default function Roles() {
       {/* Delete role confirmation */}
       {remove && (
         <ConfirmDelete
-          title="Delete role?"
-          description="This will permanently delete this role. This cannot be undone."
+          title={removeAssigned ? 'Delete role and users?' : 'Delete role?'}
+          description={removeAssigned
+            ? `This will permanently delete this role and ${removeAssigned} assigned user account${removeAssigned === 1 ? '' : 's'}. This cannot be undone.`
+            : 'This will permanently delete this role. This cannot be undone.'}
           expected={remove.name}
           action={() =>
             roleApi.remove(projectId, remove.id)
