@@ -1,5 +1,6 @@
 import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
 import Project from "../Model/Project.model.js";
+import Permission, { PERMISSION_ACTIONS } from "../Model/tenant/permission.model.js";
 import Role from "../Model/tenant/role.model.js";
 import User from "../Model/tenant/user.model.js";
 
@@ -12,7 +13,7 @@ const isUuid = (value) =>
 export const createProjectRole = async (req, res) => {
 	const { id: developerId } = req.developer;
 	const { projectId } = req.params;
-	const { name, description, isDefault = false } = req.body ?? {};
+	const { name, description, isDefault = false, permissions = [] } = req.body ?? {};
 
 	if (!isUuid(projectId)) {
 		return res.status(400).json({ success: false, message: "Invalid project id" });
@@ -21,11 +22,14 @@ export const createProjectRole = async (req, res) => {
 		typeof name !== "string" ||
 		!name.trim() ||
 		(description !== undefined && description !== null && typeof description !== "string") ||
-		typeof isDefault !== "boolean"
+		typeof isDefault !== "boolean" ||
+		!Array.isArray(permissions) ||
+		permissions.some((permission) => typeof permission !== "string" || !PERMISSION_ACTIONS.includes(permission.trim())) ||
+		new Set(permissions.map((permission) => permission.trim())).size !== permissions.length
 	) {
 		return res.status(400).json({
 			success: false,
-			message: "Valid role name, description, and isDefault are required",
+			message: "Valid role name, description, isDefault, and unique permission actions are required",
 		});
 	}
 
@@ -45,7 +49,7 @@ export const createProjectRole = async (req, res) => {
 					{ where: { projectId }, transaction },
 				);
 			}
-			return Role.create(
+			const createdRole = await Role.create(
 				{
 					projectId,
 					name: name.trim(),
@@ -54,12 +58,19 @@ export const createProjectRole = async (req, res) => {
 				},
 				{ transaction },
 			);
+			const createdPermissions = permissions.length
+				? await Permission.bulkCreate(
+					permissions.map((key) => ({ roleId: createdRole.id, key: key.trim() })),
+					{ transaction },
+				)
+				: [];
+			return { createdRole, createdPermissions };
 		});
 
 		return res.status(201).json({
 			success: true,
 			message: "Project role created successfully",
-			data: role,
+			data: { ...role.createdRole.get({ plain: true }), permissions: role.createdPermissions },
 		});
 	} catch (error) {
 		if (error instanceof UniqueConstraintError || error.original?.code === "23505") {
@@ -94,6 +105,7 @@ export const getProjectRoles = async (req, res) => {
 
 		const roles = await Role.findAll({
 			where: { projectId },
+			include: [{ model: Permission, as: "permissions" }],
 			order: [["name", "ASC"]],
 		});
 		return res.status(200).json({

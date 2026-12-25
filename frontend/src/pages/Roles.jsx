@@ -5,6 +5,7 @@ import {
   Plus,
   Search as SearchIcon,
   Trash2,
+  KeyRound,
 } from 'lucide-react'
 
 // Components
@@ -40,9 +41,34 @@ import { ConfirmDelete } from './Overview.jsx'
 // CREATE ROLE FORM
 // ==========================================
 
+const permissionOptions = ['read', 'write', 'update', 'delete']
+
+function PermissionCheckboxes({ value, onChange, disabled }) {
+  return (
+    <div className="permission-options">
+      {permissionOptions.map((permission) => (
+        <label className="permission-option" key={permission}>
+          <input
+            type="checkbox"
+            checked={value.includes(permission)}
+            disabled={disabled}
+            onChange={(event) => onChange(
+              event.target.checked
+                ? [...value, permission]
+                : value.filter((selected) => selected !== permission)
+            )}
+          />
+          <span>{permission}</span>
+        </label>
+      ))}
+    </div>
+  )
+}
+
 function RoleForm({ projectId, onClose, onSaved }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [permissions, setPermissions] = useState([])
 
   const toast = useToast()
 
@@ -64,6 +90,7 @@ function RoleForm({ projectId, onClose, onSaved }) {
       name,
       description: data.description.trim(),
       isDefault: data.isDefault === 'on',
+      permissions,
     }
 
     setBusy(true)
@@ -110,6 +137,15 @@ function RoleForm({ projectId, onClose, onSaved }) {
           />
         </Field>
 
+        <div className="field">
+          <span>Permissions (optional)</span>
+          <PermissionCheckboxes
+            value={permissions}
+            onChange={setPermissions}
+            disabled={busy}
+          />
+        </div>
+
         <label className="checkbox-line">
           <input
             type="checkbox"
@@ -147,6 +183,68 @@ function RoleForm({ projectId, onClose, onSaved }) {
   )
 }
 
+function PermissionForm({ projectId, role, onClose, onSaved }) {
+  const [keys, setKeys] = useState(
+    (role.permissions || [])
+      .map((permission) => permission.key)
+      .filter((permission) => permissionOptions.includes(permission))
+  )
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const toast = useToast()
+
+  async function submit(event) {
+    event.preventDefault()
+
+    setBusy(true)
+    setError('')
+    try {
+      await roleApi.replacePermissions(projectId, role.id, keys)
+      toast('Role permissions updated.')
+      onSaved()
+      onClose()
+    } catch (requestError) {
+      setError(errorMessage(requestError))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      title={`Permissions for ${role.name}`}
+      description="Set the permission keys assigned to this role."
+      onClose={onClose}
+      busy={busy}
+    >
+      <form className="form-stack" onSubmit={submit}>
+        <div className="field">
+          <span>Permissions</span>
+          <small>Select the actions this role can perform. Saving replaces current permissions.</small>
+          <PermissionCheckboxes
+            value={keys}
+            onChange={setKeys}
+            disabled={busy}
+          />
+        </div>
+
+        <FormError message={error} />
+        <div className="modal-actions">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={busy}
+            onClick={onClose}
+          >
+            Cancel
+          </Button>
+          <Button type="submit" busy={busy}>Save permissions</Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 
 // ==========================================
 // ROLE CARD
@@ -158,6 +256,7 @@ function RoleCard({
   usersLoading,
   usersError,
   onDelete,
+  onEditPermissions,
 }) {
   const isDeleteDisabled =
     usersLoading || !!usersError || assigned > 0
@@ -208,6 +307,28 @@ function RoleCard({
 
       </div>
 
+      <div className="role-permissions">
+        <small>Permissions ({role.permissions?.length || 0})</small>
+        {role.permissions?.length ? (
+          <div className="permission-keys">
+            {role.permissions.map((permission) => (
+              <code key={permission.id || permission.key}>{permission.key}</code>
+            ))}
+          </div>
+        ) : (
+          <span className="muted">No permissions assigned</span>
+        )}
+      </div>
+
+      <Button
+        variant="secondary"
+        aria-label={`Edit ${role.name} permissions`}
+        onClick={() => onEditPermissions(role)}
+      >
+        <KeyRound size={16} />
+        Edit permissions
+      </Button>
+
       <Button
         variant="danger-outline"
         disabled={isDeleteDisabled}
@@ -236,6 +357,7 @@ function RoleList({
   setSearch,
   onCreate,
   onDelete,
+  onEditPermissions,
 }) {
   const query = search.toLowerCase().trim()
 
@@ -313,6 +435,7 @@ function RoleList({
               usersLoading={users.loading}
               usersError={users.error}
               onDelete={onDelete}
+              onEditPermissions={onEditPermissions}
             />
           ))}
         </div>
@@ -335,6 +458,7 @@ export default function Roles() {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [remove, setRemove] = useState(null)
+  const [editingPermissions, setEditingPermissions] = useState(null)
 
   const toast = useToast()
 
@@ -384,6 +508,7 @@ export default function Roles() {
             setSearch={setSearch}
             onCreate={() => setOpen(true)}
             onDelete={setRemove}
+            onEditPermissions={setEditingPermissions}
           />
         )}
       </Resource>
@@ -393,6 +518,15 @@ export default function Roles() {
         <RoleForm
           projectId={projectId}
           onClose={() => setOpen(false)}
+          onSaved={roles.reload}
+        />
+      )}
+
+      {editingPermissions && (
+        <PermissionForm
+          projectId={projectId}
+          role={editingPermissions}
+          onClose={() => setEditingPermissions(null)}
           onSaved={roles.reload}
         />
       )}
