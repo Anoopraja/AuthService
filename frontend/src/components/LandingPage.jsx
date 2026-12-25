@@ -146,8 +146,8 @@ function Brand({ showDev = false, logoSrc, footer = false }) {
       footer ? "text-[19px]" : "text-[23px] max-[570px]:text-xl max-[380px]:text-[17px]"
     )}>
       <img src={logoSrc} alt="" className={cx("mr-2.5 rounded-lg bg-white object-cover", footer ? "size-[27px]" : "size-9 max-[380px]:mr-1 max-[380px]:size-[23px]")} />
-      auth<span className={UI.accent}>Console</span>
-      {showDev && <sup className={cx(UI.purple, "ml-2 rounded px-[5px] py-0.5 text-[10px] font-medium tracking-normal max-[570px]:hidden")}>dev</sup>}
+      Auth<span className={UI.accent}>Console</span>
+      {showDev && <sup className={cx(UI.purple, "ml-2 pt-1.5 h-4 rounded px-[5px] py-0.5 text-[10px] font-medium tracking-normal max-[570px]:hidden")}>dev</sup>}
     </a>
   );
 }
