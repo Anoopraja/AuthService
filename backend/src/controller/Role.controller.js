@@ -1,6 +1,7 @@
-import { UniqueConstraintError } from "sequelize";
+import { ForeignKeyConstraintError, UniqueConstraintError } from "sequelize";
 import Project from "../Model/Project.model.js";
 import Role from "../Model/tenant/role.model.js";
+import User from "../Model/tenant/user.model.js";
 
 const isUuid = (value) =>
 	typeof value === "string" &&
@@ -74,7 +75,6 @@ export const createProjectRole = async (req, res) => {
 		});
 	}
 };
-
 export const getProjectRoles = async (req, res) => {
 	const { id: developerId } = req.developer;
 	const { projectId } = req.params;
@@ -109,3 +109,51 @@ export const getProjectRoles = async (req, res) => {
 		});
 	}
 };
+export const deleteProjectRole = async (req, res) => {
+	const { id: developerId } = req.developer;
+	const { projectId, roleId } = req.params;
+
+	if (!isUuid(projectId) || !isUuid(roleId)) {
+		return res.status(400).json({ success: false, message: "Invalid project or role id" });
+	}
+
+	try {
+		const project = await Project.findOne({
+			where: { id: projectId, developerId },
+			attributes: ["id"],
+		});
+		if (!project) {
+			return res.status(404).json({ success: false, message: "Project not found" });
+		}
+
+		const role = await Role.findOne({ where: { id: roleId, projectId } });
+		if (!role) {
+			return res.status(404).json({ success: false, message: "Role not found" });
+		}
+
+		await Role.sequelize.transaction(async (transaction) => {
+			await User.destroy({
+				where: { developerId, projectId, roleId },
+				transaction,
+			});
+			await role.destroy({ transaction });
+		});
+		return res.status(200).json({
+			success: true,
+			message: "Project role and assigned users deleted successfully",
+		});
+	} catch (error) {
+		if (error instanceof ForeignKeyConstraintError) {
+			return res.status(409).json({
+				success: false,
+				message: "This role still has related records and could not be deleted",
+			});
+		}
+		console.error("Project role deletion error:", error);
+		return res.status(500).json({
+			success: false,
+			message: "Failed to delete project role",
+		});
+	}
+};
+
