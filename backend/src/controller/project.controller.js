@@ -1,4 +1,5 @@
 import Project from "../Model/Project.model.js";
+import Role from "../Model/tenant/role.model.js";
 
 const parseProjectId = (value) => {
   if (
@@ -34,10 +35,19 @@ export const createProject = async (req, res) => {
         .json({ success: false, message: "Description must be a string" });
     }
 
-    const project = await Project.create({
-      name: name.trim(),
-      description: description?.trim() || null,
-      developerId: id,
+    const project = await Project.sequelize.transaction(async (transaction) => {
+      const createdProject = await Project.create({
+        name: name.trim(),
+        description: description?.trim() || null,
+        developerId: id,
+      }, { transaction });
+      await Role.create({
+        projectId: createdProject.id,
+        name: "User",
+        description: "Default project user role",
+        isDefault: true,
+      }, { transaction });
+      return createdProject;
     });
 
     return res.status(201).json({

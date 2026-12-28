@@ -12,6 +12,7 @@ import { useResource } from '../utils/useResource.js'
 import { formatDate } from '../utils/format.js'
 import { useToast } from '../context/ToastContext.jsx'
 import { errorMessage } from '../api/client.js'
+import TenantApiPanel from '../components/TenantApiPanel.jsx'
 
 export function ConfirmDelete({ title, description, expected, action, onClose, onDeleted }) {
   const [text, setText] = useState('')
@@ -49,6 +50,7 @@ export default function Overview() {
     <div className="panel details-panel"><div className="panel-heading"><span className="project-icon"><Boxes size={24}/></span><div><h2>Project details</h2><p>Application information</p></div></div>
       <dl className="detail-list"><div><dt>Name</dt><dd>{project.name}</dd></div><div><dt>Description</dt><dd>{project.description||'—'}</dd></div><div><dt>Project ID</dt><dd className="id-value"><code>{project.id}</code><button className="icon-btn" aria-label="Copy project ID" onClick={async()=>{try{await navigator.clipboard.writeText(project.id);toast('Project ID copied.')}catch{toast('Could not copy. Select the ID manually.',true)}}}><Copy size={16}/></button></dd></div><div><dt>Created</dt><dd>{formatDate(project.createdAt)}</dd></div></dl>
     </div>
+    <TenantApiPanel projectId={projectId}/>
     <div className="panel danger-panel"><div><h2>Delete project</h2><p>Permanently remove this project and its related data as handled by your backend.</p></div><Button variant="danger-outline" onClick={()=>setRemove(true)}><Trash2 size={17}/> Delete project</Button></div>
     {edit&&<ProjectForm project={project} onClose={()=>setEdit(false)} onSaved={refreshProject}/>}
     {remove&&<ConfirmDelete title="Delete project?" description="This cannot be undone." expected={project.name} action={()=>projectApi.remove(projectId)} onClose={()=>setRemove(false)} onDeleted={()=>{toast('Project deleted.');refreshProject();navigate('/projects',{replace:true})}}/>}

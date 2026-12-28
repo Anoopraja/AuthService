@@ -1,16 +1,21 @@
-import Developer from "../Model/Developer.model.js";
-import Project from "../Model/Project.model.js";
 import bcrypt from "bcrypt";
 import jsonwebtoken from "jsonwebtoken";
+import Project from "../Model/Project.model.js";
+import Role from "../Model/tenant/role.model.js";
+import User from "../Model/tenant/user.model.js";
 
-import bcrypt from "bcryptjs";
-import User from "../models/User.model.js";
-import Project from "../models/Project.model.js";
+const isUuid = (value) =>
+    typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 export const registerProjectTenant = async (req, res) => {
     try {
         const { name, email, password } = req.body ?? {};
         const { projectId } = req.params;
+
+        if (!isUuid(projectId)) {
+            return res.status(400).json({ success: false, message: "Invalid project id" });
+        }
 
         // Validate required fields
         if (
@@ -51,12 +56,24 @@ export const registerProjectTenant = async (req, res) => {
         }
 
         // Check project
-        const project = await Project.findByPk(projectId);
+        const project = await Project.findOne({
+            where: { id: projectId, isActive: true }
+        });
 
-        if (!project || !project.isActive) {
+        if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found or inactive"
+            });
+        }
+
+        const defaultRole = await Role.findOne({
+            where: { projectId, isDefault: true }
+        });
+        if (!defaultRole || defaultRole.name.trim().toLowerCase() === "admin") {
+            return res.status(409).json({
+                success: false,
+                message: "This project does not have a non-admin default role for registration"
             });
         }
 
@@ -80,10 +97,13 @@ export const registerProjectTenant = async (req, res) => {
 
         // Create project user
         const user = await User.create({
-            name: name.trim(),
+            developerId: project.developerId,
+            projectId,
+            roleId: defaultRole.id,
+            roleName: defaultRole.name,
+            username: name.trim(),
             email: normalizedEmail,
             passwordHash,
-            projectId,
             isVerified: false,
             isActive: true
         });
@@ -93,9 +113,11 @@ export const registerProjectTenant = async (req, res) => {
             message: "User registered successfully",
             data: {
                 id: user.id,
-                name: user.name,
+                username: user.username,
                 email: user.email,
                 projectId: user.projectId,
+                roleId: user.roleId,
+                roleName: user.roleName,
                 isVerified: user.isVerified,
                 createdAt: user.createdAt
             }
@@ -103,7 +125,7 @@ export const registerProjectTenant = async (req, res) => {
 
     } catch (error) {
 
-        if (error.name === "SequelizeUniqueConstraintError") {
+        if (error.name === "SequelizeUniqueConstraintError" || error.original?.code === "23505") {
             return res.status(409).json({
                 success: false,
                 message: "User already exists"
@@ -119,7 +141,7 @@ export const registerProjectTenant = async (req, res) => {
     }
 };
 
-export const loginProjectTenant = async (req, res) => {
+const createProjectLoginHandler = (adminOnly) => async (req, res) => {
     try {
         const { email, password } = req.body ?? {};
         const { projectId } = req.params;
@@ -139,10 +161,16 @@ export const loginProjectTenant = async (req, res) => {
 
         const normalizedEmail = email.trim().toLowerCase();
 
-        // Check project
-        const project = await Project.findByPk(projectId);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(projectId)) {
+            return res.status(400).json({ success: false, message: "Invalid project id" });
+        }
 
-        if (!project || !project.isActive) {
+        // Check project
+        const project = await Project.findOne({
+            where: { id: projectId, isActive: true }
+        });
+
+        if (!project) {
             return res.status(404).json({
                 success: false,
                 message: "Project not found or inactive"
@@ -154,7 +182,8 @@ export const loginProjectTenant = async (req, res) => {
             where: {
                 projectId,
                 email: normalizedEmail
-            }
+            },
+            include: [{ model: Role, as: "role", attributes: ["id", "name"] }]
         });
 
         if (!user) {
@@ -185,18 +214,38 @@ export const loginProjectTenant = async (req, res) => {
             });
         }
 
+        const roleName = String(user.role?.name ?? user.roleName ?? "");
+        const isAdmin = roleName.trim().toLowerCase() === "admin";
+        if (isAdmin !== adminOnly) {
+            return res.status(403).json({
+                success: false,
+                message: adminOnly ? "This account is not an administrator" : "Administrators must use the admin login endpoint"
+            });
+        }
+
+        const tokenSecret = process.env.TENANT_JWT_SECRET || process.env.JWT_SECRET;
+        if (!tokenSecret) {
+            return res.status(500).json({
+                success: false,
+                message: "Tenant authentication is not configured"
+            });
+        }
+
         // Generate access token
-        const accessToken = jwt.sign(
+        const accessToken = jsonwebtoken.sign(
             {
-                userId: user.id,
-                projectId: user.projectId,
-                type: "tenant"
+                userId: String(user.id),
+                projectId: String(user.projectId),
+                roleId: String(user.roleId),
+                roleName,
+                type: "tenant",
             },
-            process.env.TENANT_JWT_SECRET,
+            tokenSecret,
             {
+                algorithm: "HS256",
                 expiresIn: "1h",
                 issuer: "authconsole",
-                audience: String(projectId)
+                audience: String(projectId),
             }
         );
 
@@ -206,10 +255,11 @@ export const loginProjectTenant = async (req, res) => {
             accessToken,
             data: {
                 id: user.id,
-                name: user.name,
+                username: user.username,
                 email: user.email,
                 projectId: user.projectId,
                 roleId: user.roleId,
+                roleName,
                 isVerified: user.isVerified
             }
         });
@@ -221,6 +271,25 @@ export const loginProjectTenant = async (req, res) => {
             success: false,
             message: "Internal server error"
         });
+    }
+};
+
+export const loginProjectTenant = createProjectLoginHandler(false);
+export const loginProjectAdmin = createProjectLoginHandler(true);
+
+export const getProjectTenant = async (req, res) => {
+    try {
+        const user = await User.findOne({
+            where: { id: req.tenant.userId, projectId: req.tenant.projectId },
+            attributes: ["id", "username", "email", "projectId", "roleId", "roleName", "isVerified", "isActive", "createdAt"],
+        });
+        if (!user || !user.isActive) {
+            return res.status(404).json({ success: false, message: "User not found or inactive" });
+        }
+        return res.status(200).json({ success: true, data: user });
+    } catch (error) {
+        console.error("Tenant profile fetch error:", error);
+        return res.status(500).json({ success: false, message: "Failed to fetch tenant profile" });
     }
 };
 

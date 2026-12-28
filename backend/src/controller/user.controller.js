@@ -46,7 +46,7 @@ export const createProjectUser = async (req, res) => {
 
     const role = await Role.findOne({
       where: { id: roleId, projectId },
-      attributes: ["id"],
+      attributes: ["id", "name"],
     });
     if (!role) {
       return res.status(400).json({
@@ -59,6 +59,7 @@ export const createProjectUser = async (req, res) => {
       developerId,
       projectId,
       roleId,
+      roleName: role.name,
       username: username.trim(),
       email: email.trim().toLowerCase(),
       passwordHash: await bcrypt.hash(password, 12),

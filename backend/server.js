@@ -7,6 +7,7 @@ import developerRoute from "./src/route/developer.route.js";
 import projectRoute from "./src/route/project.route.js";
 import userRoute from "./src/route/user.route.js";
 import roleRoute from "./src/route/role.route.js";
+import tenantRoute from "./src/route/tenant.route.js";
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ app.use("/developer", developerRoute);
 app.use("/project", projectRoute);
 app.use("/user", userRoute);
 app.use("/role", roleRoute);
+app.use("/tenant", tenantRoute);
 
 app.get("/", (req, res) => {
   res.send("Auth Service is running");
